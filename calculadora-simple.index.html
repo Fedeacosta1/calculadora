@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Rentabilidad</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --accent: #c8f135;
+    --accent2: #f1a035;
+    --danger: #f14035;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --text-muted: #555;
+    --radius: 4px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+
+  .header {
+    max-width: 820px;
+    margin: 0 auto 40px;
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+  }
+
+  .header-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.1; }
+  h1 span { color: var(--accent); }
+  .subtitle { margin-top: 8px; font-size: 13px; color: var(--text-dim); font-weight: 400; }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 620px) { .container { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(200,241,53,0.12); }
+
+  .prefix-wrap { position: relative; }
+  .prefix-wrap span {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-family: 'Space Mono', monospace; font-size: 14px; color: var(--text-muted); pointer-events: none;
+  }
+  .prefix-wrap input { padding-left: 30px; }
+
+  select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    padding: 10px 36px 10px 12px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    transition: border-color 0.2s;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  .hint { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text-muted); margin-top: 5px; }
+
+  .cuotas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .cuota-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 10px 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .cuota-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .cuota-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 700; }
+  .cuota-btn .rate-hint { display: block; font-size: 8px; margin-top: 3px; opacity: 0.65; }
+
+  .plan-tag {
+    display: inline-block;
+    background: rgba(200,241,53,0.08);
+    color: var(--accent);
+    border: 1px solid rgba(200,241,53,0.25);
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    margin-top: 8px;
+  }
+
+  .results-card {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .results-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(90deg, rgba(200,241,53,0.04) 0%, transparent 60%);
+  }
+
+  .results-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+
+  .rng-badge { font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700; transition: color 0.3s; }
+  .rng-badge.positive { color: var(--accent); }
+  .rng-badge.warning  { color: var(--accent2); }
+  .rng-badge.negative { color: var(--danger); }
+
+  .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid var(--border); }
+  @media (min-width: 540px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .metric { padding: 16px 20px; border-right: 1px solid var(--border); }
+  .metric:last-child { border-right: none; }
+  .metric-label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+  .metric-value { font-family: 'Space Mono', monospace; font-size: 15px; transition: color 0.3s; }
+  .metric-value.up   { color: var(--accent); }
+  .metric-value.down { color: var(--danger); }
+
+  .breakdown { padding: 20px 24px; }
+  .breakdown-title { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+
+  .brow { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; }
+  .brow-label { color: var(--text-dim); }
+  .brow-value { font-family: 'Space Mono', monospace; font-size: 12px; }
+  .brow-value.neg { color: #d97070; }
+  .brow-value.pos { color: var(--accent); }
+  .brow-sep { border: none; border-top: 1px dashed var(--border); margin: 6px 0; }
+  .brow.total .brow-label { color: var(--text); font-weight: 700; font-size: 13px; }
+  .brow.total .brow-value { font-size: 13px; }
+
+  .help-toggle {
+    grid-column: 1 / -1;
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 10px;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .help-toggle:hover { border-color: var(--text-muted); color: var(--text-dim); }
+
+  .help-box {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.9;
+    display: none;
+  }
+  .help-box.open { display: block; }
+  .help-box h3 { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin: 14px 0 6px; }
+  .help-box h3:first-child { margin-top: 0; }
+  .help-box ul { padding-left: 16px; }
+  .help-box li { margin-bottom: 3px; }
+  .help-box code { background: var(--surface2); padding: 1px 6px; border-radius: 2px; font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Mercado Libre · Argentina</div>
+  <h1>Calculadora de<br><span>Rentabilidad</span></h1>
+  <p class="subtitle">Ingresá precio, costo y cuotas para obtener tu margen real</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Precios</div>
+
+    <div class="field">
+      <label>Precio de Venta (PVP)</label>
+      <div class="prefix-wrap">
+        <span>$</span>
+        <input type="number" id="pvp" placeholder="0" min="0" step="100">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Costo del Producto</label>
+      <div class="prefix-wrap">
+        <span>$</span>
+        <input type="number" id="costo" placeholder="0" min="0" step="100">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Gastos de Envío (bruto c/IVA)</label>
+      <div class="prefix-wrap">
+        <span>$</span>
+        <input type="number" id="envio" placeholder="6000" min="0" step="100" value="6000">
+      </div>
+      <div class="hint">Dejar en 0 si el envío está incluido</div>
+    </div>
+
+    <div class="field">
+      <label>Descuento sobre PVP</label>
+      <div class="prefix-wrap">
+        <span>%</span>
+        <input type="number" id="descuento" placeholder="0" min="0" max="100" step="1" value="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Condiciones de Venta</div>
+
+    <div class="field">
+      <label>Cuotas / Plan de Pago</label>
+      <div class="cuotas-grid" id="cuotasGrid"></div>
+      <div class="plan-tag" id="planTag">—</div>
+      <div class="hint" style="margin-top:6px">Comisión aplicada <strong style="color:var(--text-dim)">sin IVA</strong> sobre facturado s/IVA</div>
+    </div>
+
+    <div class="field" style="margin-top:20px">
+      <label>IVA</label>
+      <select id="iva">
+        <option value="0.21">21% (General)</option>
+        <option value="0.105">10.5% (Reducido)</option>
+        <option value="0">0% (Exento)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>IIBB</label>
+      <select id="iibb">
+        <option value="0.045">4.5%</option>
+        <option value="0.03">3%</option>
+        <option value="0.025">2.5%</option>
+        <option value="0.02">2%</option>
+        <option value="0">0%</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <div class="results-header">
+      <div>
+        <div class="results-label">Rentabilidad Neta (RNG)</div>
+      </div>
+      <div class="rng-badge positive" id="rngBadge">—</div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-label">Precio Efectivo</div>
+        <div class="metric-value" id="resEfectivo">$0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Facturado s/IVA</div>
+        <div class="metric-value" id="resFact">$0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Margen Bruto $</div>
+        <div class="metric-value up" id="resMB">$0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Margen / Facturado</div>
+        <div class="metric-value up" id="resMBPct">0%</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">Desglose</div>
+      <div id="breakdownRows"></div>
+    </div>
+  </div>
+
+  <button class="help-toggle" onclick="toggleHelp()">▸ VER LÓGICA DE CÁLCULO</button>
+  <div class="help-box" id="helpBox">
+    <h3>Comisiones ML (sin IVA, igual que la planilla)</h3>
+    <ul>
+      <li><code>1 cuota</code> — 15%</li>
+      <li><code>3 cuotas</code> — 23.5%</li>
+      <li><code>6 cuotas</code> — 28.5%</li>
+      <li><code>12 cuotas</code> — 33%</li>
+      <li><code>18 cuotas</code> — 37%</li>
+      <li><code>24 cuotas</code> — 41%</li>
+    </ul>
+    <h3>Fórmula (idéntica a la planilla)</h3>
+    <ul>
+      <li>Precio efectivo = PVP × (1 − descuento%)</li>
+      <li>Facturado s/IVA = Precio efectivo ÷ (1 + IVA)</li>
+      <li>IVA $ = Facturado s/IVA × IVA%</li>
+      <li>IIBB $ = Facturado s/IVA × IIBB%</li>
+      <li>Imp. Deb/Cred = Facturado s/IVA × 0.6%</li>
+      <li>Comisión ML = Facturado s/IVA × tasa SIN IVA</li>
+      <li>Envío s/IVA = Envío bruto ÷ (1 + IVA)</li>
+      <li>Margen = Facturado s/IVA − IVA − IIBB − Imp.D/C − Comisión − Envío s/IVA − Costo</li>
+      <li>RNG% = Margen ÷ Costo × 100</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+const PLANES = [
+  { cuotas:1,  label:'1 cuota',   comision:0.15,  tasa:'15%' },
+  { cuotas:3,  label:'3 cuotas',  comision:0.235, tasa:'23.5%' },
+  { cuotas:6,  label:'6 cuotas',  comision:0.285, tasa:'28.5%' },
+  { cuotas:12, label:'12 cuotas', comision:0.33,  tasa:'33%' },
+  { cuotas:18, label:'18 cuotas', comision:0.37,  tasa:'37%' },
+  { cuotas:24, label:'24 cuotas', comision:0.41,  tasa:'41%' },
+];
+
+const IMP_DEB_CRED = 0.006;
+let selectedPlan = PLANES[2];
+
+// Build cuotas
+(function() {
+  const grid = document.getElementById('cuotasGrid');
+  PLANES.forEach(plan => {
+    const btn = document.createElement('button');
+    btn.className = 'cuota-btn' + (plan === selectedPlan ? ' active' : '');
+    btn.innerHTML = plan.label + '<span class="rate-hint">' + plan.tasa + '</span>';
+    btn.onclick = () => {
+      selectedPlan = plan;
+      document.querySelectorAll('.cuota-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      calcular();
+    };
+    grid.appendChild(btn);
+  });
+})();
+
+function fmt(n) {
+  if (isNaN(n) || !isFinite(n)) return '—';
+  return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function fmtPct(n) {
+  if (isNaN(n) || !isFinite(n)) return '—';
+  return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+}
+
+function calcular() {
+  const pvp      = parseFloat(document.getElementById('pvp').value)     || 0;
+  const costo    = parseFloat(document.getElementById('costo').value)    || 0;
+  const envioRaw = parseFloat(document.getElementById('envio').value)    || 0;
+  const descPct  = parseFloat(document.getElementById('descuento').value)|| 0;
+  const ivaRate  = parseFloat(document.getElementById('iva').value);
+  const iibbRate = parseFloat(document.getElementById('iibb').value);
+
+  const precioEfectivo = pvp * (1 - descPct / 100);
+  const factSinIva     = precioEfectivo / (1 + ivaRate);
+  const envioSinIva    = envioRaw / (1 + ivaRate);
+
+  const ivaAmt      = factSinIva * ivaRate;
+  const iibbAmt     = factSinIva * iibbRate;
+  const impDebCred  = factSinIva * IMP_DEB_CRED;
+  const comisionAmt = factSinIva * selectedPlan.comision;
+
+  const margenBruto = factSinIva - ivaAmt - iibbAmt - impDebCred - comisionAmt - envioSinIva - costo;
+  const rng   = costo > 0 ? (margenBruto / costo) * 100 : 0;
+  const mbPct = factSinIva > 0 ? (margenBruto / factSinIva) * 100 : 0;
+
+  const badge = document.getElementById('rngBadge');
+  badge.textContent = costo > 0 ? fmtPct(rng) : '—';
+  badge.className   = 'rng-badge ' + (rng >= 10 ? 'positive' : rng >= 0 ? 'warning' : 'negative');
+
+  document.getElementById('planTag').textContent = selectedPlan.label + ' · comisión s/IVA ' + selectedPlan.tasa;
+  document.getElementById('resEfectivo').textContent = fmt(precioEfectivo);
+  document.getElementById('resFact').textContent     = fmt(factSinIva);
+
+  const mb = document.getElementById('resMB');
+  mb.textContent = fmt(margenBruto);
+  mb.className   = 'metric-value ' + (margenBruto >= 0 ? 'up' : 'down');
+
+  const mbp = document.getElementById('resMBPct');
+  mbp.textContent = fmtPct(mbPct);
+  mbp.className   = 'metric-value ' + (mbPct >= 0 ? 'up' : 'down');
+
+  const rows = [{ label: 'PVP publicado', value: pvp, type: 'pos' }];
+  if (descPct > 0) {
+    rows.push({ label: 'Descuento (' + descPct + '%)', value: -(pvp - precioEfectivo), type: 'neg' });
+    rows.push({ label: 'Precio efectivo', value: precioEfectivo, type: '' });
+  }
+  rows.push({ sep: true });
+  rows.push({ label: 'IVA (' + (ivaRate*100).toFixed(0) + '%)',   value: -ivaAmt,      type: 'neg' });
+  rows.push({ label: 'IIBB (' + (iibbRate*100).toFixed(1) + '%)', value: -iibbAmt,     type: 'neg' });
+  rows.push({ label: 'Imp. Déb/Cred (0.6%)',                       value: -impDebCred,  type: 'neg' });
+  rows.push({ label: 'Comisión ML s/IVA ' + selectedPlan.tasa + ' (' + selectedPlan.label + ')', value: -comisionAmt, type: 'neg' });
+  if (envioSinIva > 0) rows.push({ label: 'Gastos de Envío (s/IVA)', value: -envioSinIva, type: 'neg' });
+  rows.push({ sep: true });
+  rows.push({ label: 'Costo del producto', value: -costo, type: 'neg' });
+  rows.push({ sep: true });
+  rows.push({ label: 'MARGEN BRUTO', value: margenBruto, type: margenBruto >= 0 ? 'pos' : 'neg', total: true });
+  if (costo > 0) {
+    rows.push({ label: 'RNG (margen ÷ costo)', text: fmtPct(rng),   type: rng   >= 0 ? 'pos' : 'neg', total: true });
+    rows.push({ label: 'Margen s/facturado',   text: fmtPct(mbPct), type: mbPct >= 0 ? 'pos' : 'neg' });
+  }
+
+  const container = document.getElementById('breakdownRows');
+  container.innerHTML = '';
+  rows.forEach(r => {
+    if (r.sep) { container.innerHTML += '<hr class="brow-sep">'; return; }
+    const div = document.createElement('div');
+    div.className = 'brow' + (r.total ? ' total' : '');
+    const valStr = r.text !== undefined ? r.text : fmt(r.value);
+    div.innerHTML = '<span class="brow-label">' + r.label + '</span><span class="brow-value ' + r.type + '">' + valStr + '</span>';
+    container.appendChild(div);
+  });
+}
+
+['pvp','costo','envio','descuento','iva','iibb'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calcular);
+});
+
+function toggleHelp() {
+  const box = document.getElementById('helpBox');
+  const btn = document.querySelector('.help-toggle');
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '▾ OCULTAR LÓGICA DE CÁLCULO' : '▸ VER LÓGICA DE CÁLCULO';
+}
+
+calcular();
+</script>
+</body>
+</html>
